@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>π Monte Carlo Lab</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <div>
+          <div class="eyebrow">INTERACTIVE MATH LAB</div>
+          <div class="title">π Monte Carlo Lab</div>
+          <p class="sub">ランダムな点から円周率を推定する実験室</p>
+        </div>
+        <div class="pill" id="statePill">● 待機中</div>
+      </header>
+      <div class="layout">
+        <section class="panel">
+          <h2>シミュレーション空間</h2>
+          <div class="canvas-wrap">
+            <canvas
+              id="plot"
+              width="600"
+              height="600"
+              aria-label="円とランダムな点の描画"
+            ></canvas>
+          </div>
+          <div class="legend">
+            <span><i class="dot green"></i>円の内側</span
+            ><span><i class="dot red"></i>円の外側</span
+            ><span id="drawLabel">描画：直近の点を表示</span>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <small>推定円周率</small
+              ><strong class="green-t" id="estimate">—</strong>
+            </div>
+            <div class="metric">
+              <small>総試行回数</small><strong id="total">0</strong>
+            </div>
+            <div class="metric">
+              <small>円の内側</small><strong id="inside">0</strong>
+            </div>
+            <div class="metric">
+              <small>統計的な誤差目安（95%）</small
+              ><strong class="blue-t" id="error">—</strong>
+            </div>
+          </div>
+        </section>
+        <aside class="controls">
+          <section class="panel">
+            <h2>実験コントロール</h2>
+            <div class="controls">
+              <div class="buttons">
+                <button class="btn primary" id="startBtn">▶ 開始 / 再開</button
+                ><button class="btn stop" id="pauseBtn" disabled>
+                  Ⅱ 一時停止
+                </button>
+                <button class="btn" id="resetBtn">↻ リセット</button
+                ><button class="btn" id="saveBtn">↓ 状態を保存</button>
+                <button class="btn wide" id="loadBtn">
+                  ↑ 保存データを読み込む</button
+                ><input
+                  id="fileInput"
+                  type="file"
+                  accept="application/json,.json"
+                  hidden
+                />
+              </div>
+              <div class="field">
+                <div class="field-head">
+                  <label for="size">正方形の一辺（表示サイズ）</label
+                  ><span class="value" id="sizeVal">500 px</span>
+                </div>
+                <input
+                  id="size"
+                  type="range"
+                  min="200"
+                  max="1000"
+                  step="50"
+                  value="500"
+                />
+                <div class="hint">円の直径は正方形の一辺と同じです。</div>
+              </div>
+              <div class="field">
+                <div class="field-head">
+                  <label for="speed">計算速度</label>
+                </div>
+                <select id="speed">
+                  <option value="500">ゆっくり</option>
+                  <option value="2500" selected>標準</option>
+                  <option value="10000">高速</option>
+                  <option value="50000">最大（描画OFF推奨）</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="field-head">
+                  <label for="drawMode">点の描画</label>
+                </div>
+                <select id="drawMode">
+                  <option value="all">生成した点を描画（負荷大）</option>
+                  <option value="recent" selected>直近の点だけ描画</option>
+                  <option value="off">描画しない（ガチ計算）</option>
+                </select>
+              </div>
+              <label class="switch"
+                ><input id="heat" type="checkbox" checked />
+                4×4区画の点数を集計</label
+              >
+              <div class="status">
+                <span>実行状態</span><b id="statusText">待機中</b>
+              </div>
+              <div class="bar"><span></span></div>
+            </div>
+          </section>
+          <section class="panel">
+            <h2>区画ごとの点数（4 × 4）</h2>
+            <div class="area-grid" id="areaGrid"></div>
+            <p class="foot">
+              区画の集計は描画設定に関係なく継続します。点の座標は保存せず、集計値と乱数状態を保存します。
+            </p>
+          </section>
+        </aside>
+      </div>
+      <section class="panel monitor">
+        <h2>π 精度モニター</h2>
+        <div class="metrics">
+          <div class="metric">
+            <small>推定一致桁数（先頭から）</small
+            ><strong class="blue-t" id="matchDigits">—</strong>
+          </div>
+          <div class="metric">
+            <small>高精度参照の桁数</small
+            ><strong id="referenceDigits">100</strong>
+          </div>
+        </div>
+        <div class="digit-label">
+          モンテカルロ推定値（JavaScript数値精度の範囲）
+        </div>
+        <div class="digits" id="estimateDigits">計算開始を待っています</div>
+        <div class="digit-label">参照πの末尾（高精度計算・100桁）</div>
+        <div class="digits" id="tailDigits">
+          3.14159265358979323846264338327950288419716939937510
+        </div>
+        <p class="foot">
+          注意：モンテカルロ法の「推定一致桁数」は参照値と表示可能な範囲で先頭から一致した桁数です。統計的な確定桁数ではありません。真の確定桁は高精度参照計算側で保証され、モンテカルロの試行だけでは桁の正しさを証明できません。
+        </p>
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
